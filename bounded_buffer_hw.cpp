@@ -20,10 +20,16 @@ BoundedBufferHW::~BoundedBufferHW( ) {
 
 /* Insert item onto the rear of shared buffer sp */
 void BoundedBufferHW::insert( int item ) {
-  /* Implement by yourself */
+  // checking full with wait() may result in sleep
   sem_f.wait(&full);
+  // thus the mutex lock is placed after to prevent deadlock
   sem_e.wait(&mutex);
-  buf[++rear % n] = item;
+
+  // this assignment statement essentially "inserts" input value
+  // at the end of buf[]
+  buf[++rear % n] = item; // rear is also incremented
+
+  // unlock the mutex before post() on empty to prevent deadlock
   sem_m.post(&mutex);
   sem_e.post(&empty);
  }
@@ -32,12 +38,20 @@ void BoundedBufferHW::insert( int item ) {
 int BoundedBufferHW::remove( )
 {
   int item;
-  /* Implement by yourself */
+  // checking empty with wait() may result in sleep
   sem_e.wait(&empty);
+  // thus the mutex lock is placed after to prevent deadlock
   sem_m.wait(&mutex);
-  item = buf[++front % n];
+
+  // this statement essentially "gets" the element at the front of buf[]
+  item = buf[++front % n]; // "removal" is essentially the increment of the front variable
+  // the buffer slot that was previously front can now be over-written
+
+  // unlock the mutex before post() on full to prevent deadlock
   sem_m.post(&mutex);
   sem_f.post(&full);
+  
+  // front element is returned
   return item;
  }
 
