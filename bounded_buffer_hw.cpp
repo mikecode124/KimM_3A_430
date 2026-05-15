@@ -21,13 +21,23 @@ BoundedBufferHW::~BoundedBufferHW( ) {
 /* Insert item onto the rear of shared buffer sp */
 void BoundedBufferHW::insert( int item ) {
   /* Implement by yourself */
+  sem_f.wait(&full);
+  sem_e.wait(&mutex);
+  buf[++rear % n] = item;
+  sem_m.post(&mutex);
+  sem_e.post(&empty);
  }
 
 /* Remove and return the first item from buffer sp */
 int BoundedBufferHW::remove( )
 {
- int item;
-  /* Implement by yourself */  
- return item;
+  int item;
+  /* Implement by yourself */
+  sem_e.wait(&empty);
+  sem_m.wait(&mutex);
+  item = buf[++front % n];
+  sem_m.post(&mutex);
+  sem_f.post(&full);
+  return item;
  }
 

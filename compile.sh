@@ -1,6 +1,5 @@
 #!/bin/sh
 
-rm *~
 g++ -lpthread tas.cpp -o tas
 g++ -c semaphore.cpp
 g++ -c bounded_buffer_hw.cpp
