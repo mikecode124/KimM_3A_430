@@ -23,7 +23,7 @@ void BoundedBufferHW::insert( int item ) {
   // checking full with wait() may result in sleep
   sem_f.wait(&full);
   // thus the mutex lock is placed after to prevent deadlock
-  sem_e.wait(&mutex);
+  sem_m.wait(&mutex);
 
   // this assignment statement essentially "inserts" input value
   // at the end of buf[]
@@ -50,7 +50,7 @@ int BoundedBufferHW::remove( )
   // unlock the mutex before post() on full to prevent deadlock
   sem_m.post(&mutex);
   sem_f.post(&full);
-  
+
   // front element is returned
   return item;
  }
